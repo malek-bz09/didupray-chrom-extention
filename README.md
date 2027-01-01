@@ -1,70 +1,145 @@
-DIDUPRAY
+# DIDUPRAY
 
-DIDUPRAY is a Chrome extension that blocks distracting websites when it is time to pray. This is my first real project, and I built it to solve a problem I run into almost every day: getting pulled into a website and losing track of prayer time.
+DIDUPRAY is a Chrome extension that helps you not miss prayer time by blocking distracting websites during adhan.
 
-The Problem
+This is my first real project. I built it to solve a problem I run into a lot: opening a site "for two minutes" and losing track of prayer time.
 
-It is easy to open a site "for two minutes" and still be there when adhan comes in. DIDUPRAY removes that excuse by locking certain sites the moment a prayer time starts, and only unlocking them once I confirm I have prayed.
+## What it does
 
-How It Works
+- Fetches daily prayer times from the [Aladhan API](https://aladhan.com/prayer-times-api) based on your **city, country, and calculation method**.
+- Shows the **next prayer** and a live countdown in the popup.
+- When a prayer time starts, it switches to **adhan mode** and can block distracting sites.
+- Blocking stays active until you confirm **"Wlh I Prayed"** (or until the next prayer window/state changes).
+- Uses the last known prayer times for the same location if the API is temporarily unavailable.
 
+## Features
 
-The extension fetches daily prayer times from the Aladhan API for the city, country and calculation method set in the popup's settings (Algiers, Algeria, method 19 by default). Times are cached once per day.
-A background script checks the current time against those prayer times every minute using the Chrome Alarms API.
-When a prayer time starts, the extension blocks a configured list of websites (YouTube, Instagram, TikTok, Facebook, X/Twitter). Any attempt to visit them, and any tab that is already open on them, is redirected to a "Time to Pray" page.
-Blocking stays on until you confirm you have prayed, or until the next prayer starts. A late or missed alarm tick can't skip a prayer.
-Opening the extension popup shows either:
+- Live next-prayer countdown
+- Adhan screen with current prayer name/time
+- Website blocking during prayer time (Chrome `declarativeNetRequest`)
+- Blocking toggle (**ON/OFF**, default ON)
+- Configurable blocked-sites list (one domain per line)
+- Desktop prayer notifications (can be disabled in settings)
+- Toolbar badge status (`PRAY`, countdown, or `OFF`)
+- Settings for city / country / calculation method
+- Atomic settings updates (new location is validated before replacing saved settings)
+- Local caching (prayer times cached per day per location/method)
 
-- The next prayer and a countdown to it, or
-- The current prayer, if it is adhan time right now.
+## Default blocked sites
 
-Features
+- `youtube.com`
+- `instagram.com`
+- `tiktok.com`
+- `facebook.com`
+- `x.com`
+- `twitter.com`
 
-- Live countdown to the next prayer
-- Automatic daily prayer time refresh, cached once per day (and refreshed when settings change)
-- Website blocking during adhan time, using Chrome's declarativeNetRequest API
-- Configurable blocked-sites list (defaults: YouTube, Instagram, TikTok, Facebook, X/Twitter)
-- A blocking toggle (on by default) so you can pause blocking without uninstalling the extension
-- Prayer-time desktop notifications (can be turned off in settings)
-- Badge/status on the extension icon (next prayer / PRAY / OFF)
-- Atomic settings updates: new location/method is validated before replacing saved settings
-- Basic error handling: if the prayer times API is temporarily down, the extension falls back to the last known times for the same location instead of showing nothing
+You can change this list in the extension settings.
 
+## Install (Chrome / Chromium)
 
-Project Structure
+> This is an unpacked extension (developer mode). Works on Chrome, Brave, Edge, and other Chromium browsers.
 
-manifest.json   Extension config and permissions
-background.js   Service worker: fetches and caches prayer times, tracks the current prayer, manages blocking rules
-popup.html/js/css   The popup UI: countdown, Notify Me toggle, Wlh I Prayed button, settings panel
-blocked.html    The page blocked sites redirect to
+1. Download or clone this repo.
+2. Open `chrome://extensions` (or `brave://extensions` / `edge://extensions`).
+3. Enable **Developer mode** (top right).
+4. Click **Load unpacked**.
+5. Select the `didupray` project folder (the folder that contains `manifest.json`).
+6. (Optional) Pin the extension to see the badge.
 
+To update after pulling new changes: open `chrome://extensions` and click **Reload** on DIDUPRAY.
 
-Installing for development
+## How to use
 
-1. Open chrome://extensions and enable Developer mode.
-2. Click "Load unpacked" and select this folder.
-3. After changing code, click the reload icon on the extension's card.
+1. Click the DIDUPRAY icon.
+2. Check the next prayer countdown.
+3. Open **Settings** (gear icon) to set your:
+   - City
+   - Country
+   - Calculation method
+   - Blocked sites
+   - Prayer notifications (on/off)
+4. When it's prayer time:
+   - You'll get a notification (if enabled)
+   - Blocked sites redirect to a "Time to Pray" page
+5. After praying, click **"Wlh I Prayed"** to unlock sites.
 
+## Manual testing (for development)
 
-Testing manually
+### Simulate a prayer time
 
-To trigger a prayer without waiting for one, pretend it is prayer time by editing the cached timings. Open the service worker console (chrome://extensions, then "service worker" under DIDUPRAY) and run:
+Open `chrome://extensions` -> DIDUPRAY -> **Service worker** (Inspect), then run:
 
-  const d = new Date(); d.setMinutes(d.getMinutes() - 1);
-  const t = `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
-  const { timings } = await chrome.storage.local.get("timings");
-  await chrome.storage.local.set({ timings: { ...timings, Dhuhr: t, Asr: "23:58", Maghrib: "23:59", Isha: "23:59" }, acknowledged: null });
-  await checkPrayerTime();
+```js
+const d = new Date(); d.setMinutes(d.getMinutes() - 1);
+const t = `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+const { timings } = await chrome.storage.local.get("timings");
+await chrome.storage.local.set({
+  timings: { ...timings, Dhuhr: t, Asr: "23:58", Maghrib: "23:58", Isha: "23:59" },
+  acknowledged: null,
+  notified: null
+});
+await checkPrayerTime();
+```
 
-This sets Dhuhr to one minute ago. Then check:
+Then check:
 
-- With "Notify Me" ON, open youtube.com: it redirects to the "Time to Pray" page. An already-open YouTube tab is redirected too.
-- Wait 2-3 minutes: sites stay blocked. Blocking no longer ends after one minute.
-- A site whose name only starts the same, e.g. x.company.com, is not blocked.
-- Click "Wlh I Prayed": sites unlock, the popup switches to the next-prayer countdown right away, and blocking doesn't come back on the next tick.
-- With "Notify Me" OFF, nothing is blocked even during prayer time.
+- A blocked site (e.g. `youtube.com`) redirects to the blocked page
+- The extension badge shows `PRAY`
+- A notification appears (if enabled)
+- Clicking **"Wlh I Prayed"** unlocks sites
+- Blocking does not come back on the next alarm tick for the same acknowledged prayer
 
-To check that the cache works, keep the service worker DevTools Network tab open for a few minutes. You should see only one request to api.aladhan.com per day (or one per settings change), not one per minute.
+### Simulate an API failure
 
-To reset everything: await chrome.storage.local.clear(); await checkPrayerTime();
+```js
+await chrome.storage.local.remove(["timings", "timingsDate", "timingsCacheKey"]);
+await checkPrayerTime();
+```
 
+If no cached timings exist, the popup shows an error and a **Retry** button.
+
+### Reset everything
+
+```js
+await chrome.storage.local.clear();
+await chrome.alarms.clearAll();
+location.reload();
+```
+
+Then reload the extension from `chrome://extensions`.
+
+## Project structure
+
+```text
+manifest.json      # Extension config (MV3) and permissions
+background.js      # Service worker: prayer times, alarms, blocking, notifications, badge
+shared.js          # Shared defaults/constants
+popup.html/js/css  # Popup UI (countdown, adhan state, settings)
+blocked.html       # Page shown when a blocked site is opened during prayer time
+icon*.png          # Extension icons
+```
+
+## Permissions (why they are used)
+
+- `storage`: save settings, cached prayer times, and prayer state locally
+- `alarms`: check prayer times periodically
+- `declarativeNetRequest`: redirect blocked sites during prayer time
+- `tabs`: redirect already-open blocked tabs when blocking starts
+- `notifications`: show prayer-time notifications
+- Host permission (`https://api.aladhan.com/*`): fetch prayer times
+
+## Privacy
+
+- DIDUPRAY does **not** use analytics and does **not** create an account.
+- Your settings and prayer state are stored locally in the browser (`chrome.storage.local`).
+- The extension only contacts **Aladhan API** to fetch prayer times for the location/method you choose.
+
+## Notes
+
+- Prayer times depend on the location and calculation method you select.
+- This project is currently packaged for Chromium browsers (Chrome/Brave/Edge). Firefox support may need a small compatibility pass.
+
+## License
+
+No license file yet (personal project / work in progress).
