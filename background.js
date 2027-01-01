@@ -194,7 +194,6 @@ function normalizeBlockedSites(sites) {
 }
 
 function buildBlockRules(sites) {
-  const blockedUrl = chrome.runtime.getURL("blocked.html");
   return sites.map((site, i) => ({
     id: 1000 + i,
     priority: 1,
