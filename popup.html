@@ -1,37 +1,42 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="popup.css">
+    <title>DID U PRAY?</title>
 </head>
 
 <body>
 
 <div class="container">
 
-    <div class="logo">&#128332</div>
+    <div class="logo" aria-hidden="true">&#128332;</div>
 
     <h1 class="title">DID U PRAY?</h1>
 
-    
     <p id="location-display" class="location-text"></p>
 
-    
     <div id="waiting-screen" class="prayer-card">
 
         <p class="label">Next Prayer</p>
 
-        <h2 id="next-prayer-name"></h2>
+        <h2 id="next-prayer-name">—</h2>
 
         <p id="next-prayer-time"></p>
 
         <p id="countdown"></p>
+        <p id="status-note" class="status-note"></p>
 
-        <button id="notify-btn" class="btn">
-            Notify Me
+        <button id="blocking-btn" class="btn" type="button">
+            Blocking: ON
+        </button>
+
+        <button id="retry-btn" class="btn btn-secondary hidden" type="button">
+            Retry
         </button>
 
     </div>
-
 
     <div id="adhan-screen" class="prayer-card hidden">
 
@@ -41,18 +46,26 @@
 
         <p id="current-prayer-time"></p>
 
-        <button id="pray-btn" class="btn">
+        <p id="adhan-note" class="status-note"></p>
+
+        <button id="pray-btn" class="btn" type="button">
             Wlh I Prayed
         </button>
 
     </div>
 
-    <button id="settings-toggle" class="gear-btn">&#9881;&#65039;</button>
+    <button id="settings-toggle" class="gear-btn" type="button" aria-label="Open settings" title="Settings">&#9881;&#65039;</button>
 
     <div id="settings-panel" class="prayer-card hidden">
         <h3>Settings</h3>
-        <input id="settings-city"    type="text"  placeholder="City" />
-        <input id="settings-country" type="text"  placeholder="Country" />
+
+        <label class="field-label" for="settings-city">City</label>
+        <input id="settings-city" type="text" placeholder="City" autocomplete="address-level2" />
+
+        <label class="field-label" for="settings-country">Country</label>
+        <input id="settings-country" type="text" placeholder="Country" autocomplete="country-name" />
+
+        <label class="field-label" for="settings-method">Calculation method</label>
         <select id="settings-method">
             <option value="0">Shia Ithna-Ashari (Leva, Qum)</option>
             <option value="19">Algeria</option>
@@ -78,15 +91,25 @@
             <option value="22">Portugal</option>
             <option value="23">Jordan</option>
         </select>
-        <div class="settings-actions">
-            <button id="settings-save"   class="btn">Save</button>
-            <button id="settings-cancel" class="btn btn-secondary">Cancel</button>
+
+        <label class="field-label" for="settings-blocked-sites">Blocked sites (one domain per line)</label>
+        <textarea id="settings-blocked-sites" rows="5" placeholder="youtube.com&#10;instagram.com"></textarea>
+
+        <div class="toggle-row">
+            <label class="toggle-label" for="settings-notifications">Prayer notifications</label>
+            <input id="settings-notifications" type="checkbox" />
         </div>
-        <p id="settings-status"></p>
+
+        <div class="settings-actions">
+            <button id="settings-save" class="btn" type="button">Save</button>
+            <button id="settings-cancel" class="btn btn-secondary" type="button">Cancel</button>
+        </div>
+        <p id="settings-status" class="status-note"></p>
     </div>
 
 </div>
 
+<script src="shared.js"></script>
 <script src="popup.js"></script>
 
 </body>

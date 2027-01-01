@@ -15,23 +15,20 @@ When a prayer time starts, the extension blocks a configured list of websites (Y
 Blocking stays on until you confirm you have prayed, or until the next prayer starts. A late or missed alarm tick can't skip a prayer.
 Opening the extension popup shows either:
 
-The next prayer and a countdown to it, or
-The current prayer, if it is adhan time right now.
-
-
-
-A "Notify Me" button lets me turn website blocking on or off.
-A "Wlh I Prayed" button unlocks the sites again once I am done praying. That prayer is remembered as done for the rest of the day.
-
+- The next prayer and a countdown to it, or
+- The current prayer, if it is adhan time right now.
 
 Features
 
-
-Live countdown to the next prayer
-Automatic daily prayer time refresh, cached so the extension does not call the API every minute
-Website blocking during adhan time, using Chrome's declarativeNetRequest API
-A toggle to enable or disable blocking without uninstalling the extension
-Basic error handling: if the prayer times API is temporarily down, the extension falls back to the last known times instead of showing nothing
+- Live countdown to the next prayer
+- Automatic daily prayer time refresh, cached once per day (and refreshed when settings change)
+- Website blocking during adhan time, using Chrome's declarativeNetRequest API
+- Configurable blocked-sites list (defaults: YouTube, Instagram, TikTok, Facebook, X/Twitter)
+- A blocking toggle (on by default) so you can pause blocking without uninstalling the extension
+- Prayer-time desktop notifications (can be turned off in settings)
+- Badge/status on the extension icon (next prayer / PRAY / OFF)
+- Atomic settings updates: new location/method is validated before replacing saved settings
+- Basic error handling: if the prayer times API is temporarily down, the extension falls back to the last known times for the same location instead of showing nothing
 
 
 Project Structure

@@ -5,26 +5,15 @@
 }
 
 body {
-    width: 320px;
-    min-height: 400px;
-
+    width: 340px;
+    min-height: 420px;
     font-family: Arial, sans-serif;
-
-    background: linear-gradient(
-        135deg,
-        #052e16,
-        #14532d,
-        #166534
-    );
-
+    background: linear-gradient(135deg, #052e16, #14532d, #166534);
     color: white;
-
     display: flex;
     justify-content: center;
-    align-items: center;
-
+    align-items: flex-start;
     padding: 20px;
-
     position: relative;
 }
 
@@ -44,21 +33,13 @@ body {
     color: #dcfce7;
 }
 
-
-
 .prayer-card {
     background: rgba(255,255,255,0.08);
-
     border: 1px solid rgba(134, 239, 172, 0.25);
-
     border-radius: 20px;
-
-    padding: 25px;
-
+    padding: 22px;
     backdrop-filter: blur(10px);
-
     box-shadow: 0 0 20px rgba(34, 197, 94, 0.15);
-
 }
 
 .label {
@@ -67,48 +48,81 @@ body {
     margin-bottom: 10px;
 }
 
-.hidden{
-    display:none;
+.hidden {
+    display: none !important;
 }
-
 
 #countdown {
-    font-size: 1.4rem;
+    font-size: 1.2rem;
     margin-bottom: 10px;
+    min-height: 1.4em;
 }
 
-#next-prayer-time{
+#next-prayer-time, #current-prayer-time {
     font-size: 2rem;
     color: #fbbf24;
     margin-bottom: 10px;
 }
 
+.status-note {
+    font-size: 0.78rem;
+    color: #d1fae5;
+    min-height: 1.1em;
+    margin: 6px 0 10px;
+    line-height: 1.35;
+}
+.status-note.error { color: #fca5a5; }
+.status-note.success { color: #86efac; }
+.status-note.pending { color: #fcd34d; }
+
 .btn {
     width: 100%;
-
     border: none;
-
     border-radius: 12px;
-
-    padding: 14px;
-
+    padding: 13px;
     font-size: 1rem;
-
     font-weight: bold;
-
     cursor: pointer;
-
-    transition: 0.3s;
+    transition: 0.2s;
+    background: #dcfce7;
+    color: #14532d;
 }
 
-.btn:hover {
-    transform: translateY(-2px);
+.btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.btn:disabled {
+    opacity: 0.7;
+    cursor: default;
+}
+
+.btn.active {
+    background: #dcfce7;
+    color: #14532d;
+}
+
+.btn.inactive {
+    background: rgba(255,255,255,0.12);
+    color: #dcfce7;
+    border: 1px solid rgba(134, 239, 172, 0.35);
+}
+
+.btn-secondary {
+    background: transparent;
+    border: 1px solid rgba(134, 239, 172, 0.4);
+    color: #dcfce7;
+    margin-top: 8px;
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.08);
 }
 
 .location-text {
     font-size: 0.75rem;
     color: #86efac;
-    opacity: 0.7;
+    opacity: 0.85;
     margin-bottom: 10px;
     min-height: 1em;
 }
@@ -121,7 +135,7 @@ body {
     border: none;
     font-size: 1.2rem;
     cursor: pointer;
-    opacity: 0.7;
+    opacity: 0.75;
     transition: 0.2s;
 }
 
@@ -134,8 +148,17 @@ body {
     color: #dcfce7;
 }
 
-#settings-panel input,
-#settings-panel select {
+.field-label {
+    display: block;
+    text-align: left;
+    font-size: 0.72rem;
+    color: #bbf7d0;
+    margin: 2px 0 4px;
+}
+
+#settings-panel input[type="text"],
+#settings-panel select,
+#settings-panel textarea {
     width: 100%;
     padding: 10px;
     margin-bottom: 10px;
@@ -146,9 +169,35 @@ body {
     font-size: 0.9rem;
 }
 
+#settings-panel textarea {
+    resize: vertical;
+    min-height: 72px;
+    font-family: inherit;
+    line-height: 1.35;
+}
+
 #settings-panel select option {
     background: #14532d;
     color: white;
+}
+
+.toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 4px 0 12px;
+    padding: 8px 2px;
+}
+.toggle-label {
+    font-size: 0.85rem;
+    color: #dcfce7;
+    text-align: left;
+}
+.toggle-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #86efac;
 }
 
 .settings-actions {
@@ -161,18 +210,6 @@ body {
     flex: 1;
 }
 
-.btn-secondary {
-    background: transparent;
-    border: 1px solid rgba(134, 239, 172, 0.4);
-    color: #dcfce7;
-}
-
-.btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.08);
-}
-
-#settings-status {
-    margin-top: 8px;
-    font-size: 0.8rem;
-    min-height: 1.2em;
+#adhan-note {
+    margin-bottom: 12px;
 }

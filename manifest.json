@@ -1,10 +1,23 @@
 {
   "manifest_version": 3,
   "name": "DIDUPRAY",
-  "version": "1.0",
+  "version": "1.1.0",
+  "description": "Blocks distracting websites during prayer times so you don't miss salah.",
+
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
 
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_title": "DID U PRAY?",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
   },
 
   "background": {
@@ -19,18 +32,6 @@
     "declarativeNetRequest"
   ],
   "host_permissions": [
-    "https://api.aladhan.com/*",
-    "*://*.youtube.com/*",
-    "*://*.instagram.com/*",
-    "*://*.tiktok.com/*",
-    "*://*.facebook.com/*",
-    "*://*.x.com/*",
-    "*://*.twitter.com/*"
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": ["blocked.html"],
-      "matches": ["<all_urls>"]
-    }
+    "https://api.aladhan.com/*"
   ]
 }
